@@ -34,6 +34,7 @@ import { BookingTypeBadge } from "@/components/bookings/BookingTypeBadge";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/auth-context";
 import { formatDate } from '@/lib/datetime';
+import { slaBadgeClass, stageSlaTone } from "@/lib/booking-sla";
 import { ListPagination } from "@/components/common/ListPagination";
 import { ViewModeToggle } from "@/components/common/ViewModeToggle";
 import { usePersistedViewMode } from "@/hooks/usePersistedViewMode";
@@ -415,7 +416,7 @@ const BookingQueue = () => {
                 </div>
                 <div className={viewMode === "list" ? "space-y-2" : "grid gap-3 md:grid-cols-2 lg:grid-cols-3"}>
                   {groupBookings.map((booking, index) => {
-                    const statusColor = getStatusColor(booking.status);
+                    const statusColor = slaBadgeClass(stageSlaTone(booking.slaStages, booking.status), getStatusColor(booking.status));
                     const statusLabel = getStatusLabelExtended(booking.status, booking.bookingType);
                     const actionBtnClass = viewMode === "card" ? "w-full mt-2" : undefined;
                     const canEditScheduledDate = booking.status !== "cancelled";

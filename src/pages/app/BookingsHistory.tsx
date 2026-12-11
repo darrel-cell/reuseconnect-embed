@@ -17,6 +17,7 @@ import type { BookingLifecycleStatus } from "@/types/booking-lifecycle";
 import { BookingTypeBadge } from "@/components/bookings/BookingTypeBadge";
 import { BuybackEstimateDisclaimer } from "@/components/booking/BuybackEstimateDisclaimer";
 import { UK_TIME_ZONE } from '@/lib/datetime';
+import { slaBadgeClass, stageSlaTone } from "@/lib/booking-sla";
 
 const BookingsHistory = () => {
   const { user } = useAuth();
@@ -120,7 +121,7 @@ const BookingsHistory = () => {
       ) : (
         <div className="space-y-3">
           {filteredBookings.map((booking, index) => {
-            const statusColor = getStatusColor(booking.status);
+            const statusColor = slaBadgeClass(stageSlaTone(booking.slaStages, booking.status), getStatusColor(booking.status));
             const statusLabel = getStatusLabelExtended(booking.status, booking.bookingType);
             const totalAssets = booking.assets.reduce((sum, a) => sum + a.quantity, 0);
 

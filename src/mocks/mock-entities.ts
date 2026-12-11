@@ -115,6 +115,8 @@ export interface Booking {
   driverId?: string;
   driverName?: string;
   createdAt: string;
+  /** SLA tone per stage, from the API. */
+  slaStages?: Record<string, "ok" | "amber" | "red">;
   createdBy: string;
   createdByName?: string;
   createdByEmail?: string;

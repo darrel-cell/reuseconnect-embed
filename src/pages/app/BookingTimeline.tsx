@@ -15,6 +15,7 @@ import type { BookingLifecycleStatus } from "@/types/booking-lifecycle";
 import { cn } from "@/lib/utils";
 import { useMemo } from "react";
 import { UK_TIME_ZONE } from '@/lib/datetime';
+import { slaGlyphClass, slaIconClasses, slaTitle, stageSlaTone } from "@/lib/booking-sla";
 
 // Helper function to get timeline steps based on booking type
 function getTimelineSteps(
@@ -206,6 +207,7 @@ const BookingTimeline = () => {
                 const isCurrent = !isCancelled && currentStatusIndex === index;
                 const timestamp = getTimestamp(step.status);
                 const Icon = step.icon;
+                const slaTone = isCompleted || isCurrent ? stageSlaTone(booking.slaStages, step.status) : null;
                 const statusColor = isCompleted || isCurrent
                   ? getStatusColor(step.status)
                   : 'text-muted-foreground bg-muted';
@@ -219,16 +221,18 @@ const BookingTimeline = () => {
                     className="relative flex items-start gap-4"
                   >
                     {/* Icon */}
-                    <div className={cn(
+                    <div
+                      title={slaTitle(slaTone)}
+                      className={cn(
                       "relative z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 transition-all",
-                      isCompleted || isCurrent
+                      slaIconClasses(slaTone) ?? (isCompleted || isCurrent
                         ? "border-primary bg-primary/10"
-                        : "border-muted bg-muted"
+                        : "border-muted bg-muted")
                     )}>
                       {isCompleted ? (
-                        <CheckCircle2 className={cn("h-6 w-6", isCompleted ? "text-primary" : "text-muted-foreground")} />
+                        <CheckCircle2 className={cn("h-6 w-6", slaGlyphClass(slaTone) ?? (isCompleted ? "text-primary" : "text-muted-foreground"))} />
                       ) : (
-                        <Icon className={cn("h-6 w-6", isCurrent ? "text-primary" : "text-muted-foreground")} />
+                        <Icon className={cn("h-6 w-6", slaGlyphClass(slaTone) ?? (isCurrent ? "text-primary" : "text-muted-foreground"))} />
                       )}
                     </div>
 

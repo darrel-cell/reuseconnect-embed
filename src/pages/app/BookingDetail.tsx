@@ -35,6 +35,7 @@ import { BuybackEstimateDisclaimer } from "@/components/booking/BuybackEstimateD
 import { BookingEnvironmentalSummaryRows } from "@/components/environmental/BookingEnvironmentalPanel";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
+import { slaBadgeClass, slaGlyphClass, slaIconClasses, slaTitle, stageSlaTone } from "@/lib/booking-sla";
 import { canDriverEditJob } from "@/utils/job-helpers";
 import { useDriver } from "@/hooks/useDrivers";
 import type { Driver } from "@/types/jobs";
@@ -592,7 +593,7 @@ const BookingDetail = () => {
           </div>
           <p className="text-muted-foreground font-mono">{booking.bookingNumber}</p>
         </div>
-        <Badge className={cn("text-sm", statusColor)}>{statusLabel}</Badge>
+        <Badge className={cn("text-sm", slaBadgeClass(stageSlaTone(booking.slaStages, booking.status), statusColor))}>{statusLabel}</Badge>
       </motion.div>
 
       {/* Booking Progress Timeline */}
@@ -632,6 +633,7 @@ const BookingDetail = () => {
                 const isCompleted = !isCancelled && index < currentIndex;
                 const isCurrent = !isCancelled && index === currentIndex;
                 const Icon = step.icon;
+                const slaTone = isCompleted || isCurrent ? stageSlaTone(booking.slaStages, step.status) : null;
 
                   return (
                     <motion.div
@@ -642,16 +644,18 @@ const BookingDetail = () => {
                       className="relative flex items-start gap-3 pb-6 last:pb-0"
                     >
                       {/* Icon with solid background to cover line */}
-                      <div className={cn(
+                      <div
+                        title={slaTitle(slaTone)}
+                        className={cn(
                         "flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all flex-shrink-0 relative z-10",
-                        isCompleted || isCurrent
+                        slaIconClasses(slaTone) ?? (isCompleted || isCurrent
                           ? "border-primary bg-background"
-                          : "border-muted bg-background"
+                          : "border-muted bg-background")
                       )}>
                         {isCompleted ? (
-                          <CheckCircle2 className="h-5 w-5 text-primary" />
+                          <CheckCircle2 className={cn("h-5 w-5", slaGlyphClass(slaTone) ?? "text-primary")} />
                         ) : (
-                          <Icon className={cn("h-5 w-5", isCurrent ? "text-primary" : "text-muted-foreground")} />
+                          <Icon className={cn("h-5 w-5", slaGlyphClass(slaTone) ?? (isCurrent ? "text-primary" : "text-muted-foreground"))} />
                         )}
                       </div>
 
@@ -689,6 +693,7 @@ const BookingDetail = () => {
                   const isCompleted = !isCancelled && index < currentIndex;
                   const isCurrent = !isCancelled && index === currentIndex;
                   const Icon = step.icon;
+                  const slaTone = isCompleted || isCurrent ? stageSlaTone(booking.slaStages, step.status) : null;
                   const isLast = index === timelineSteps.length - 1;
 
                 return (
@@ -719,16 +724,18 @@ const BookingDetail = () => {
                       )}
                       
                       {/* Icon with solid background to cover line */}
-                    <div className={cn(
+                    <div
+                      title={slaTitle(slaTone)}
+                      className={cn(
                         "flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all mb-2 relative z-10",
-                      isCompleted || isCurrent
+                      slaIconClasses(slaTone) ?? (isCompleted || isCurrent
                           ? "border-primary bg-background"
-                          : "border-muted bg-background"
+                          : "border-muted bg-background")
                     )}>
                       {isCompleted ? (
-                        <CheckCircle2 className="h-5 w-5 text-primary" />
+                        <CheckCircle2 className={cn("h-5 w-5", slaGlyphClass(slaTone) ?? "text-primary")} />
                       ) : (
-                        <Icon className={cn("h-5 w-5", isCurrent ? "text-primary" : "text-muted-foreground")} />
+                        <Icon className={cn("h-5 w-5", slaGlyphClass(slaTone) ?? (isCurrent ? "text-primary" : "text-muted-foreground"))} />
                       )}
                     </div>
 
