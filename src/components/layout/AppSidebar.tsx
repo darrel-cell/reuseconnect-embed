@@ -21,6 +21,7 @@ import {
   ScanBarcode,
   ChevronUp,
   ChevronDown,
+  Shield,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -99,6 +100,7 @@ const getMainNavItems = (role: string): NavItem[] => {
     { title: "Bookings", url: "/bookings", icon: CalendarCheck, roles: ['admin', 'head_of_operation', 'client', 'partner'], category: "operations" },
     { title: "Booking Queue", url: "/admin/bookings", icon: ListOrdered, roles: ['admin', 'head_of_operation'], category: "operations" },
     { title: "Sites", url: "/sites", icon: MapPin, roles: ['admin', 'head_of_operation', 'client', 'partner'], category: "organization" },
+    { title: "Data Processing Agreement", url: "/dpa", icon: Shield, roles: ['admin', 'head_of_operation', 'client', 'partner'], category: "organization" },
     { title: "Inventory", url: "/inventory", icon: Boxes, roles: ['admin', 'head_of_operation', 'client'], category: "warehouse" },
     { title: "Documents", url: "/documents", icon: FolderOpen, roles: ['admin', 'head_of_operation', 'client', 'partner'], category: "documents" },
     { title: "Impact Overview", url: "/impact", icon: ChartPie, roles: ['admin', 'head_of_operation', 'client', 'partner'], category: "impact" },

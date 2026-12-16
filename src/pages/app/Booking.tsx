@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { 
   Building2, 
@@ -62,6 +62,8 @@ import {
   type CollectionDetails,
 } from "@/lib/collection-details";
 import { isAdminLikeRole } from '@/lib/roles';
+import { useDpaStatus } from "@/hooks/useDpa";
+import { ApiError } from "@/services/api-error";
 
 const steps = [
   { id: 1, title: "Site Details", icon: Building2 },
@@ -203,6 +205,17 @@ const Booking = () => {
   
   // Reseller organisation profile completion - MUST be called before any early returns (React Hooks rule)
   const { data: isResellerProfileComplete = false } = useOrganisationProfileComplete(isReseller);
+
+  const dpaClientId = isClient ? undefined : selectedClientId || undefined;
+  const { data: dpaStatus, isLoading: isLoadingDpa } = useDpaStatus(
+    dpaClientId,
+    isClient || !!selectedClientId
+  );
+  const dpaRequired = !!dpaStatus && !dpaStatus.accepted;
+  const dpaAcceptPath =
+    isClient || !selectedClientId
+      ? "/dpa"
+      : `/dpa?clientId=${encodeURIComponent(selectedClientId)}`;
   
   // Reset site selection when client changes (for admin/reseller) - MUST be called before any early returns
   useEffect(() => {
@@ -500,6 +513,12 @@ const Booking = () => {
       });
       return;
     }
+    if (dpaRequired) {
+      toast.error("Data Processing Agreement required", {
+        description: "The client company must accept the UK GDPR Data Processing Agreement before booking.",
+      });
+      return;
+    }
     if (!scheduledDate) return;
     if (isCourierCollectionBooking && !courierEligibleAssetsSummary.isEligible) {
       toast.error("Free courier collection is not eligible", {
@@ -638,6 +657,16 @@ const Booking = () => {
           }
         },
         onError: (error) => {
+          const code =
+            error instanceof ApiError && error.details && typeof error.details.code === "string"
+              ? error.details.code
+              : undefined;
+          if (code === "DPA_REQUIRED") {
+            toast.error("Data Processing Agreement required", {
+              description: "Open the DPA page so the client company can accept before booking.",
+            });
+            return;
+          }
           toast.error("Failed to create booking", {
             description: error instanceof Error ? error.message : "Please try again.",
           });
@@ -735,6 +764,24 @@ const Booking = () => {
             >
               <UserPlus className="h-4 w-4 mr-2" />
               Add Clients
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {!isLoadingDpa && dpaRequired && (
+        <Alert className="bg-warning/10 border-warning/30">
+          <AlertCircle className="h-4 w-4 text-warning" />
+          <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <strong>Data Processing Agreement required</strong>
+              <p className="text-sm text-muted-foreground mt-1">
+                The client company must accept the UK GDPR Data Processing Agreement before a
+                booking can be submitted.
+              </p>
+            </div>
+            <Button variant="default" size="sm" asChild className="shrink-0">
+              <Link to={dpaAcceptPath}>Open DPA</Link>
             </Button>
           </AlertDescription>
         </Alert>
@@ -1744,7 +1791,7 @@ const Booking = () => {
           <Button
             variant="default"
             onClick={handleSubmit}
-            disabled={createBooking.isPending || !canProceed() || ((isReseller || isAdmin) && !isLoadingClients && clients.length === 0)}
+            disabled={createBooking.isPending || !canProceed() || dpaRequired || isLoadingDpa || ((isReseller || isAdmin) && !isLoadingClients && clients.length === 0)}
           >
             {createBooking.isPending ? (
               <>

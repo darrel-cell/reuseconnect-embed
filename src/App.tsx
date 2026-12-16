@@ -42,6 +42,7 @@ const JMLMover = lazy(() => import("./pages/app/JMLMover"));
 const Inventory = lazy(() => import("./pages/app/Inventory"));
 const Settings = lazy(() => import("./pages/app/Settings"));
 const Profile = lazy(() => import("./pages/app/Profile"));
+const DataProcessingAgreement = lazy(() => import("./pages/app/DataProcessingAgreement"));
 
 const queryClient = new QueryClient();
 
@@ -108,6 +109,7 @@ const App = () => (
                   <Route path="/sites" element={<Sites />} />
                   <Route path="/inventory" element={<Inventory />} />
                   <Route path="/profile" element={<Profile />} />
+                  <Route path="/dpa" element={<DataProcessingAgreement />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/notifications" element={<Notifications />} />
                 </Route>

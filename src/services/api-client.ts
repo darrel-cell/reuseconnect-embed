@@ -15,6 +15,7 @@ export interface ApiResponse<T = unknown> {
   data?: T;
   error?: string;
   message?: string;
+  code?: string;
   fields?: Record<string, string>;
   pagination?: PaginationMeta;
 }
@@ -222,7 +223,13 @@ class ApiClient {
         }
         const message = data.error || data.message || 'Request failed';
         this.handleAuthFailure(endpoint, response.status, message);
-        throw new ApiError(errorType, message, response.status, undefined, data.fields);
+        throw new ApiError(
+          errorType,
+          message,
+          response.status,
+          data.code ? { code: data.code } : undefined,
+          data.fields
+        );
       }
 
       if (!data.success) {
@@ -230,7 +237,7 @@ class ApiClient {
           ApiErrorType.SERVER_ERROR,
           data.error || 'Request failed',
           response.status,
-          undefined,
+          data.code ? { code: data.code } : undefined,
           data.fields
         );
       }
@@ -259,6 +266,27 @@ class ApiClient {
 
   async get<T>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint, { method: 'GET' });
+  }
+
+  /** GETs a binary response (e.g. a stored PDF) with its download filename. */
+  async getBlob(endpoint: string): Promise<{ blob: Blob; fileName: string | null }> {
+    const url = `${this.baseUrl}${endpoint}`;
+    const headers = this.buildHeaders({}, null, false);
+    delete (headers as Record<string, string>)['Content-Type'];
+    const response = await fetch(url, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (!response.ok) {
+      const errorBody = (await response.json().catch(() => null)) as ApiResponse | null;
+      const message = errorBody?.error || errorBody?.message || `Request failed (${response.status})`;
+      this.handleAuthFailure(endpoint, response.status, message);
+      throw new ApiError(ApiErrorType.SERVER_ERROR, message, response.status);
+    }
+    const disposition = response.headers.get('Content-Disposition') ?? '';
+    const fileName = disposition.match(/filename="?([^";]+)"?/)?.[1] ?? null;
+    return { blob: await response.blob(), fileName };
   }
 
   /**
