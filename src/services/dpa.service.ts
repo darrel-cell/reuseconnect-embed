@@ -57,12 +57,24 @@ export interface DpaAcceptPayload {
   accepted: boolean;
 }
 
+export interface DpaBookingCheck {
+  clientId: string;
+  accepted: boolean;
+  isOwnOrganisation: boolean;
+}
+
 class DpaService {
-  async getStatus(clientId?: string): Promise<DpaStatus> {
+  /** Own-organisation DPA status for the signed-in client/partner. */
+  async getStatus(): Promise<DpaStatus> {
+    return apiClient.get<DpaStatus>('/dpa/status');
+  }
+
+  /** Booking gate only — accepted flag for a bookable client. */
+  async getBookingCheck(clientId?: string): Promise<DpaBookingCheck> {
     const params = new URLSearchParams();
     if (clientId) params.set('clientId', clientId);
     const qs = params.toString();
-    return apiClient.get<DpaStatus>(`/dpa/status${qs ? `?${qs}` : ''}`);
+    return apiClient.get<DpaBookingCheck>(`/dpa/booking-check${qs ? `?${qs}` : ''}`);
   }
 
   async accept(payload: DpaAcceptPayload): Promise<DpaStatus> {

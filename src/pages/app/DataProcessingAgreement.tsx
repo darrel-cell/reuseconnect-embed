@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   FileText,
   Download,
@@ -35,9 +35,7 @@ import { toast } from "sonner";
 
 const DataProcessingAgreement = () => {
   const { user } = useAuth();
-  const [searchParams] = useSearchParams();
-  const clientIdParam = searchParams.get("clientId");
-  const { data: status, isLoading, error, refetch } = useDpaStatus(clientIdParam);
+  const { data: status, isLoading, error, refetch } = useDpaStatus();
   const acceptDpa = useAcceptDpa();
 
   const [companyName, setCompanyName] = useState("");
@@ -124,7 +122,6 @@ const DataProcessingAgreement = () => {
     }
     try {
       await acceptDpa.mutateAsync({
-        clientId: clientIdParam || undefined,
         companyName: companyName.trim(),
         companyAddress: companyAddress.trim(),
         noticeAttention: noticeAttention.trim(),
@@ -270,8 +267,7 @@ const DataProcessingAgreement = () => {
             Account approval does not replace this step.
             {!status.canAccept && (
               <span className="mt-2 block font-medium">
-                Only an authorised representative of the client company can accept. Partners and
-                admins can view status for this organisation.
+                Only an authorised representative of your organisation can accept this agreement.
               </span>
             )}
           </AlertDescription>

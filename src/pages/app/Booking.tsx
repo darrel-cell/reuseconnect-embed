@@ -62,7 +62,7 @@ import {
   type CollectionDetails,
 } from "@/lib/collection-details";
 import { isAdminLikeRole } from '@/lib/roles';
-import { useDpaStatus } from "@/hooks/useDpa";
+import { useDpaBookingCheck } from "@/hooks/useDpa";
 import { ApiError } from "@/services/api-error";
 
 const steps = [
@@ -206,16 +206,12 @@ const Booking = () => {
   // Reseller organisation profile completion - MUST be called before any early returns (React Hooks rule)
   const { data: isResellerProfileComplete = false } = useOrganisationProfileComplete(isReseller);
 
-  const dpaClientId = isClient ? undefined : selectedClientId || undefined;
-  const { data: dpaStatus, isLoading: isLoadingDpa } = useDpaStatus(
-    dpaClientId,
+  const { data: dpaBookingCheck, isLoading: isLoadingDpa } = useDpaBookingCheck(
+    isClient ? undefined : selectedClientId || undefined,
     isClient || !!selectedClientId
   );
-  const dpaRequired = !!dpaStatus && !dpaStatus.accepted;
-  const dpaAcceptPath =
-    isClient || !selectedClientId
-      ? "/dpa"
-      : `/dpa?clientId=${encodeURIComponent(selectedClientId)}`;
+  const dpaRequired = !!dpaBookingCheck && !dpaBookingCheck.accepted;
+  const canOpenOwnDpa = isClient || !!dpaBookingCheck?.isOwnOrganisation;
   
   // Reset site selection when client changes (for admin/reseller) - MUST be called before any early returns
   useEffect(() => {
@@ -663,7 +659,9 @@ const Booking = () => {
               : undefined;
           if (code === "DPA_REQUIRED") {
             toast.error("Data Processing Agreement required", {
-              description: "Open the DPA page so the client company can accept before booking.",
+              description: canOpenOwnDpa
+                ? "Accept the Data Processing Agreement for your organisation before booking."
+                : "This client must accept the Data Processing Agreement in their own account before booking.",
             });
             return;
           }
@@ -776,13 +774,16 @@ const Booking = () => {
             <div>
               <strong>Data Processing Agreement required</strong>
               <p className="text-sm text-muted-foreground mt-1">
-                The client company must accept the UK GDPR Data Processing Agreement before a
-                booking can be submitted.
+                {canOpenOwnDpa
+                  ? "Accept the UK GDPR Data Processing Agreement for your organisation before submitting a booking."
+                  : "This client must accept the UK GDPR Data Processing Agreement in their own account before a booking can be submitted."}
               </p>
             </div>
-            <Button variant="default" size="sm" asChild className="shrink-0">
-              <Link to={dpaAcceptPath}>Open DPA</Link>
-            </Button>
+            {canOpenOwnDpa && (
+              <Button variant="default" size="sm" asChild className="shrink-0">
+                <Link to="/dpa">Open DPA</Link>
+              </Button>
+            )}
           </AlertDescription>
         </Alert>
       )}
